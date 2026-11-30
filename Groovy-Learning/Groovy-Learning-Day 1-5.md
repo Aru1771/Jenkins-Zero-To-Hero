@@ -135,3 +135,124 @@ Imagine an enterprise CI pipeline that builds three microservices. Each service 
         }
 
 <img width="971" height="650" alt="image" src="https://github.com/user-attachments/assets/87b22301-bf5e-4697-b29f-fc9587ce8719" />
+
+
+Day-4:
+======
+
+if , elif and else Topic's
+--------------------------
+
+* if: The if condition executes a block of code only when the condition is true.
+
+        def environment = "prod"
+        
+        if (environment == "prod") {
+            println("Deploying to Production")
+        }
+
+* if and else: Use else when you want to execute alternative logic if the condition is false.
+
+        def environment = "dev"
+        
+        if (environment == "prod") {
+            println("Deploying to Production")
+        } else {
+            println("Deploying to Non-Production")
+        }
+
+* if, else if and else: Use this when you have multiple conditions.
+
+        def environment = "stage"
+        
+        if (environment == "dev") {
+            println("Deploying to Development")
+        
+        } else if (environment == "stage") {
+            println("Deploying to Staging")
+        
+        } else if (environment == "prod") {
+            println("Deploying to Production")
+        
+        } else {
+            println("Invalid Environment")
+        }
+
+<img width="977" height="871" alt="image" src="https://github.com/user-attachments/assets/f66f5831-8aaf-410d-994b-31b8bcba670f" />
+
+* switch condition: When you have several possible values for one variable, switch can make your code cleaner than multiple else if statements.
+
+        def environment = "stage"
+        
+        switch (environment) {
+        
+            case "dev":
+                println("Deploying to Development")
+                break
+        
+            case "stage":
+                println("Deploying to Staging")
+                break
+        
+            case "prod":
+                println("Deploying to Production")
+                break
+        
+            default:
+                println("Invalid Environment")
+        }
+
+Important: break stops execution from continuing into the next case. default runs when no case matches.
+
+When should you use if vs switch?
+
+    - Use if when checking multiple or combined conditions.
+    - Use switch when comparing one variable against several possible values.
+
+Let's apply these concepts inside a Declarative Jenkins Pipeline.
+
+        pipeline {
+            agent any
+        
+            parameters {
+                string(name: 'BRANCH_NAME', defaultValue: 'main')
+                choice(name: 'DEPLOY_ENV',
+                       choices: ['dev', 'stage', 'prod'])
+            }
+        
+            stages {
+        
+                stage('Build') {
+                    steps {
+                        echo "Building application"
+                    }
+                }
+        
+                stage('Deploy') {
+                    steps {
+                        script {
+        
+                            if (params.BRANCH_NAME == 'main' &&
+                                params.DEPLOY_ENV == 'prod') {
+        
+                                echo "Deploying to Production"
+        
+                            } else if (params.DEPLOY_ENV == 'dev') {
+        
+                                echo "Deploying to Development"
+        
+                            } else if (params.DEPLOY_ENV == 'stage') {
+        
+                                echo "Deploying to Staging"
+        
+                            } else {
+        
+                                error("Deployment not allowed")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+<img width="956" height="317" alt="image" src="https://github.com/user-attachments/assets/f97f5ee0-bac6-42bd-a0c6-918a230408fb" />
