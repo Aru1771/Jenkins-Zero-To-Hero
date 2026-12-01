@@ -256,3 +256,67 @@ Let's apply these concepts inside a Declarative Jenkins Pipeline.
         }
 
 <img width="956" height="317" alt="image" src="https://github.com/user-attachments/assets/f97f5ee0-bac6-42bd-a0c6-918a230408fb" />
+
+
+Day-5:
+=====
+
+Groovy Loops (for, each, while)
+
+# for loop
+
+A for loop executes code repeatedly based on a collection or range.
+
+Basic syntax:
+
+    for (variable in collection) {
+        // statements
+    }
+
+    def services = ["user-service", "payment-service", "order-service"]
+    
+    for (service in services) {
+        println("Building ${service}")
+    }
+
+# each method
+
+Groovy provides a convenient method called each to iterate over collections.
+
+Example:
+
+    def services = ["user-service", "payment-service", "order-service"]
+    
+    services.each { service ->
+        println("Building ${service}")
+    }
+
+<img width="982" height="852" alt="image" src="https://github.com/user-attachments/assets/77da5517-474b-42f3-af6a-82785660cdaa" />
+
+
+# while loop
+
+A while loop executes repeatedly as long as its condition is true.
+
+Example:
+
+    def retryCount = 1
+    
+    while (retryCount <= 3) {
+        println("Deployment attempt: ${retryCount}")
+        retryCount++
+    }
+
+
+Output:
+
+    Deployment attempt: 1
+    Deployment attempt: 2
+    Deployment attempt: 3
+
+You should understand three important things:
+
+    1. while (retryCount <= 3) checks the condition before every iteration.
+    2. println() executes when the condition is true.
+    3. retryCount++ increases the counter so the loop eventually stops.
+
