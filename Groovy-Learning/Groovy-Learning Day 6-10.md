@@ -140,4 +140,47 @@ Real Jenkins CI/CD example:
       
           deployApplication(service, "dev")
       }
+
+
+
+Day 7 – Groovy Closures and Collection Methods:
+-----------------------------------------------
+
+This topic is important because we'll use these concepts when developing Jenkins Shared Libraries in Phase 2.
+
+<img width="997" height="867" alt="image" src="https://github.com/user-attachments/assets/2339876f-19c0-4919-9d12-a8af21ba9608" />
+
+<img width="1000" height="755" alt="image" src="https://github.com/user-attachments/assets/8938c9d1-1482-4cc6-81ef-96640d7dd5a9" />
+
+2. Closure with parameters:
+
+Suppose you want to build different microservices.
+
+You can pass parameters into a closure.
+
+      def buildApplication = { service ->
       
+          println("Building ${service}")
+      
+      }
+      
+      buildApplication("user-service")
+      buildApplication("payment-service")
+
+
+Output:
+
+      Building user-service
+      Building payment-service
+
+
+
+<img width="975" height="418" alt="image" src="https://github.com/user-attachments/assets/d1934195-2957-42a3-82ad-0b51820ce019" />
+
+<img width="983" height="846" alt="image" src="https://github.com/user-attachments/assets/89f8445e-c365-498a-9b84-971f154fcd2a" />
+
+<img width="982" height="688" alt="image" src="https://github.com/user-attachments/assets/40415112-435b-481b-9753-b8f7b1509daf" />
+
+<img width="980" height="766" alt="image" src="https://github.com/user-attachments/assets/7e649e2b-7760-434d-bf5d-70a8685667d9" />
+
+
