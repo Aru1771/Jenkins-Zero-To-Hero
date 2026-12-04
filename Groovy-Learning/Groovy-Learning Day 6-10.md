@@ -183,4 +183,41 @@ Output:
 
 <img width="980" height="766" alt="image" src="https://github.com/user-attachments/assets/7e649e2b-7760-434d-bf5d-70a8685667d9" />
 
+5. Understanding collect()
+   
+Now we move to a new and important collection method.
 
+collect() transforms every element in a collection and returns a new List containing the transformed values.
+
+Suppose you have three microservices and want to generate Docker image names.
+
+      def services = [
+          "user-service",
+          "payment-service",
+          "order-service"
+      ]
+      
+      def images = services.collect { service ->
+      
+          "${service}:latest"
+      
+      }
+      
+      println(images)
+
+
+Output:
+
+      [user-service:latest, payment-service:latest, order-service:latest]
+
+
+<img width="935" height="515" alt="image" src="https://github.com/user-attachments/assets/a014bfa0-5f6e-4f9f-9962-e985d53a55b6" />
+
+<img width="990" height="843" alt="image" src="https://github.com/user-attachments/assets/6d9e2dc5-ded1-4d6c-ad68-cebc47d785c1" />
+
+Here:
+
+      - find() checks each element.
+      - The closure returns true when the service matches.
+      - It returns the first matching element.
+      - If no element matches, it returns null.
