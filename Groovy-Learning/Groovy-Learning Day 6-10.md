@@ -221,3 +221,108 @@ Here:
       - The closure returns true when the service matches.
       - It returns the first matching element.
       - If no element matches, it returns null.
+
+Day-8:
+------
+
+* Exception Handling, Null Safety and Groovy Operators
+
+1. Exception handling – try, catch, finally
+   
+* In a Jenkins pipeline, a command can fail during checkout, build, testing, or deployment.
+
+* Groovy provides exception handling so we can respond to errors instead of letting our script stop unexpectedly.
+
+Syntax:
+
+      try {
+          // Code that may fail
+      } catch (Exception e) {
+          // Handle the error
+      } finally {
+          // Always executes
+      }
+
+
+- try: Executes the code that may cause an error.
+- catch: Executes when an exception occurs.
+- finally: Executes whether an exception occurs or not.
+
+Example – Jenkins build stage:
+
+      try {
+          println("Starting application build")
+      
+          // Simulating a build failure
+          throw new Exception("Maven build failed")
+      
+      } catch (Exception e) {
+          println("Build failed: ${e.message}")
+      
+      } finally {
+          println("Build stage execution completed")
+      }
+
+
+Expected output:
+
+Starting application build
+Build failed: Maven build failed
+Build stage execution completed
+
+**throw** manually raises an exception. Here, we use it to simulate a failed build.
+
+
+<img width="973" height="888" alt="image" src="https://github.com/user-attachments/assets/22e6d297-fd97-4c6e-bfe8-22ff5940778c" />
+
+3. Null safety – avoiding NullPointerException
+
+* A variable contains null when it has no value.
+
+Example:
+
+      def appVersion = null
+      
+      println(appVersion.length())
+
+
+* This causes a NullPointerException because we are trying to call .length() on a null value.
+* Safe navigation operator ?.
+* Use ?. when a variable might be null.
+
+      def appVersion = null
+      println(appVersion?.length())
+
+Output:
+null
+
+* The script doesn't throw a NullPointerException.
+
+Jenkins example:
+
+      def config = null
+      def environment = config?.deployment?.environment
+      println("Deployment environment: ${environment}")
+
+* If config or deployment is null, safe navigation prevents an exception.
+
+4. Elvis operator ?:
+
+* The Elvis operator provides a default value when the left-hand value is null or false-like.
+
+      def appVersion = null
+      def version = appVersion ?: "1.0"
+      println(version)
+      
+      Output:
+      1.0
+
+Jenkins example:
+
+      def appVersion = params.APP_VERSION ?: "latest"
+      echo "Building application version: ${appVersion}"
+If params.APP_VERSION is empty or null, Jenkins uses latest.
+
+<img width="560" height="631" alt="image" src="https://github.com/user-attachments/assets/e3914de7-2a39-4dd2-9058-366a3d2c627b" />
+
+<img width="982" height="611" alt="image" src="https://github.com/user-attachments/assets/53c4d041-d294-481b-9e49-329de13473ba" />
