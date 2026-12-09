@@ -326,3 +326,168 @@ If params.APP_VERSION is empty or null, Jenkins uses latest.
 <img width="560" height="631" alt="image" src="https://github.com/user-attachments/assets/e3914de7-2a39-4dd2-9058-366a3d2c627b" />
 
 <img width="982" height="611" alt="image" src="https://github.com/user-attachments/assets/53c4d041-d294-481b-9e49-329de13473ba" />
+
+
+Day 9 – Jenkins Shared Library Structure and vars/ Fundamentals:
+----------------------------------------------------------------
+
+Today's goal: Understand the Shared Library folder structure and create your first reusable Jenkins pipeline step inside the vars/ directory.
+
+Estimated time: 30–45 minutes.
+
+1. What is a Jenkins Shared Library?
+
+* Imagine you have five microservices:
+
+      - user-service
+      - order-service
+      - payment-service
+      - inventory-service
+      - notification-service
+* Each microservice has a Jenkins pipeline.
+
+Suppose all five pipelines need the same build logic:
+
+      stage('Build') {
+          steps {
+              sh 'mvn clean package'
+          }
+      }
+
+
+* If you write this code separately in five Jenkinsfiles, maintaining it becomes difficult.
+
+* Instead, you can create one reusable function in a Jenkins Shared Library and call it from all five pipelines.
+
+<img width="980" height="805" alt="image" src="https://github.com/user-attachments/assets/df21f07c-c07a-462c-a090-8b8ff59d4e81" />
+
+2. Jenkins Shared Library folder structure
+
+* A standard Jenkins Shared Library has this structure:
+
+      my-shared-library/
+      │
+      ├── vars/
+      │   ├── buildApplication.groovy
+      │   ├── deployApplication.groovy
+      │   └── runTests.groovy
+      │
+      ├── src/
+      │   └── org/
+      │       └── company/
+      │           └── BuildUtils.groovy
+      │
+      ├── resources/
+      │   └── config/
+      │       └── application.yaml
+      │
+      └── README.md
+
+<img width="572" height="420" alt="image" src="https://github.com/user-attachments/assets/0af5d001-aef2-41c4-8a75-d0a328801bc2" />
+
+3. Understanding the vars/ directory
+
+* The vars/ directory contains reusable pipeline steps that Jenkins exposes as global variables.
+
+For example:
+      
+      vars/
+          buildApplication.groovy
+      
+
+Inside buildApplication.groovy:
+
+      def call() {
+          echo "Building application"
+          sh 'mvn clean package'
+      }
+
+
+Here:
+
+      - buildApplication.groovy is the file name.
+      - call() is the function Jenkins executes when you invoke the global step.
+      - echo prints a Jenkins pipeline message.
+      - sh executes a shell command.
+Important: The file name becomes the step name. So buildApplication.groovy can be called as buildApplication().
+
+4. How to call a vars/ file from Jenkinsfile
+
+* Suppose your Shared Library is configured in Jenkins with the name:
+
+my-shared-library
+
+Your Jenkinsfile:
+
+      @Library('my-shared-library') _
+      
+      pipeline {
+          agent any
+      
+          stages {
+              stage('Build') {
+                  steps {
+                      buildApplication()
+                  }
+              }
+          }
+      }
+
+
+What happens?
+
+      1. Jenkins loads the configured Shared Library using @Library.
+      2. Jenkins finds buildApplication.groovy inside vars/.
+      3. Jenkins invokes its call() method when it encounters buildApplication().
+      4. The Maven build command executes on the pipeline agent.
+Expected console output includes:
+Building application
+
+
+The Maven command then runs.
+
+5. Real-world example – reusable build step
+
+* Let's make the reusable step slightly more realistic.
+
+File: vars/buildApplication.groovy
+
+      def call() {
+      
+          echo "Starting application build"
+      
+          sh 'mvn clean package'
+      
+          echo "Application build completed"
+      }
+
+
+Jenkinsfile:
+
+      @Library('my-shared-library') _
+      
+      pipeline {
+          agent any
+      
+          stages {
+      
+              stage('Checkout') {
+                  steps {
+                      git branch: 'main',
+                          url: 'https://github.com/example/app.git'
+                  }
+              }
+      
+              stage('Build') {
+                  steps {
+                      buildApplication()
+                  }
+              }
+          }
+      }
+      
+
+Notice that the Jenkinsfile does not contain the Maven build implementation. It simply calls the reusable step.
+
+The Git URL above is an example placeholder; replace it with your repository URL when practising.
+
