@@ -18,21 +18,8 @@ pipeline {
 
             steps{
 
-               deployapp(
-                app_name: "Empower",
-                test_type: "integration"
-               )
-
+               buildApplication()
                 
-            }
-        }
-
-        stage('Nugenesis') {
-            steps {
-                deployapp(
-                    app_name: "Nugenesis",
-                    test_type: "unit"
-                )
             }
         }
 
