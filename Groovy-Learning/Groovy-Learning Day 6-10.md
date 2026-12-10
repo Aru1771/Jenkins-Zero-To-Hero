@@ -491,3 +491,64 @@ Notice that the Jenkinsfile does not contain the Maven build implementation. It 
 
 The Git URL above is an example placeholder; replace it with your repository URL when practising.
 
+
+
+Day 10 – Understanding call() in Jenkins Shared Libraries:
+----------------------------------------------------------
+
+1. What is call()?
+
+* In Jenkins Shared Libraries, call() is the entry-point method commonly used inside a vars/ file.
+
+* Here, call() contains the actual build implementation.
+
+* Jenkins exposes the vars/buildApplication.groovy file as a global pipeline step. Calling buildApplication() invokes its call() method.
+
+<img width="958" height="450" alt="image" src="https://github.com/user-attachments/assets/ca44c0e5-fc5e-4176-9c32-94642368c956" />
+
+3. What happens if we don't use call()?
+
+Consider this file:
+
+vars/buildApplication.groovy
+
+      def build() {
+          echo "Building application"
+      }
+
+
+Can you call it like this?
+
+      buildApplication()
+
+
+No. The file doesn't define a call() method.
+
+You would instead need to invoke its named method:
+
+      buildApplication.build()
+
+For ordinary reusable pipeline steps, using call() is the common convention because it allows a clean invocation:
+
+      buildApplication()
+
+5. Important: call() can contain multiple pipeline steps
+
+* A call() method is not limited to one command.
+
+For example:
+
+      def call() {
+          echo "Starting application build"
+      
+          sh 'mvn clean'
+          sh 'mvn compile'
+          sh 'mvn package'
+      
+          echo "Application build completed"
+      }
+
+
+* When Jenkins calls buildApplication(), all these commands execute in sequence.
+
+Also remember: Jenkins pipeline steps such as echo and sh are available in the Shared Library pipeline context. This is not an ordinary standalone Groovy script.
