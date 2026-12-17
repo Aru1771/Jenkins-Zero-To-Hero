@@ -1,4 +1,4 @@
-def call(String appname, String Version) {
+def call(String appname, String version) {
     echo "application name ${appname}"
 
     echo "Application Version ${version}"
