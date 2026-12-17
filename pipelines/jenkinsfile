@@ -5,20 +5,22 @@ pipeline {
 
     parameters{
         string(
-            name: 'App_Version',
-            defaultValue: '1.0',
-            description: 'version of the application'
+            name: 'App_Name',
+            defaultValue: 'Empower',
+            description: 'Application Name'
         )
     }
 
     stages{
 
 
-        stage('Test shared Lib'){
+        stage('Application_Name'){
 
             steps{
 
-               buildApplication()
+               buildApp(
+                params.App_Name
+               )
                 
             }
         }
