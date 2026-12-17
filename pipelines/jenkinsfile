@@ -24,10 +24,8 @@ pipeline {
 
             steps{
 
-               buildApp(
-                params.App_Name,
-                params.App_Version
-               )
+               buildApp("empower", "3.0")
+               buildApp("lims", "4.0")
                 
             }
         }
