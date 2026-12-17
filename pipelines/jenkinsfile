@@ -11,8 +11,8 @@ pipeline {
         )
 
         string(
-            name: 'App_Version'
-            defaultValue: '1.0'
+            name: 'App_Version',
+            defaultValue: '1.0',
             description: 'Application Version'
         )
     }
