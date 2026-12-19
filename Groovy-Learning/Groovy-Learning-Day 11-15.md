@@ -1,4 +1,5 @@
 Day 11 – Passing Parameters to Reusable Jenkins Shared Library Steps
+--------------------------------------------------------------------
 
 * Today's goal: Create flexible Shared Library functions that can build different microservices using the same reusable code.
 
@@ -80,4 +81,73 @@ Now call it from your Jenkinsfile:
 
 * Important: This example assumes the Shared Library is loaded using @Library('my-shared-library') _ at the top of the Jenkinsfile.        
 
+
+Day 12 – Using Map config in Jenkins Shared Libraries:
+------------------------------------------------------
+
+* Today we'll learn how to pass multiple configuration values to a single reusable Shared Library step using a Groovy Map.
+
+* A Map stores information as key-value pairs.
+
+<img width="1007" height="733" alt="image" src="https://github.com/user-attachments/assets/f5fec7a0-e526-41a1-bc26-8b4993160281" />
+
+<img width="976" height="745" alt="image" src="https://github.com/user-attachments/assets/820ef083-241a-42b6-80c2-a101555cc91c" />
+
+<img width="975" height="871" alt="image" src="https://github.com/user-attachments/assets/fd9e868a-03c9-4802-b316-15548cafd138" />
+
+4. Calling the Shared Library from Jenkinsfile
+
+         @Library('my-shared-library') _
+         
+         pipeline {
+             agent any
+         
+             stages {
+                 stage('Build') {
+                     steps {
+                         buildApplication(
+                             appName: 'payment-service',
+                             version: '2.0',
+                             environment: 'Prod'
+                         )
+                     }
+                 }
+             }
+         }
+
+
+Important concept:
+
+Groovy supports a convenient named-argument syntax for methods that accept a Map as their first parameter.
+
+This:
+
+      buildApplication(
+          appName: 'payment-service',
+          version: '2.0',
+          environment: 'Prod'
+      )
+
+is effectively passing a Map to call(Map config).
+
+The values are received inside config.
+
+5. Accessing Map values inside vars/
+
+* Let's understand this code carefully.
+
+      def call(Map config) {
+      
+          def appName = config.appName
+          def version = config.version
+          def environment = config.environment
+      
+          echo "Building ${appName}"
+          echo "Version: ${version}"
+          echo "Target environment: ${environment}"
+      
+          sh 'mvn clean package'
+      }
+
+<img width="965" height="766" alt="image" src="https://github.com/user-attachments/assets/a80322f7-a3b1-4a57-9ac5-3028414be1dc" />
 
