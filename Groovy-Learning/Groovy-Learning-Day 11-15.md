@@ -151,3 +151,131 @@ The values are received inside config.
 
 <img width="965" height="766" alt="image" src="https://github.com/user-attachments/assets/a80322f7-a3b1-4a57-9ac5-3028414be1dc" />
 
+
+Day 13 – Default Values and Input Validation in Jenkins Shared Libraries
+------------------------------------------------------------------------
+
+Today's goal: Create a reusable Jenkins build step that checks configuration values before executing a Maven build.
+
+<img width="972" height="666" alt="image" src="https://github.com/user-attachments/assets/f9eb474b-3548-4a5b-baa2-fe0950411fe0" />
+
+2. Using default values with the Elvis operator
+
+* Remember Day 8? We learned the Elvis operator (?:).
+
+Example:
+
+      ]def appName = null
+      
+      def name = appName ?: 'default-service'
+      
+      println(name)
+      
+      
+      Output:
+      default-service
+
+
+* Now let's use it inside a Shared Library.
+
+Now let's use it inside a Shared Library.
+
+File: vars/buildApplication.groovy
+
+      def call(Map config) {
+      
+          def appName = config.appName ?: 'default-service'
+          def version = config.version ?: '1.0'
+          def environment = config.environment ?: 'Dev'
+      
+          echo "Application: ${appName}"
+          echo "Version: ${version}"
+          echo "Environment: ${environment}"
+      
+          sh 'mvn clean package'
+      }
+
+
+Now if the Jenkinsfile doesn't pass environment, the Shared Library uses Dev.
+
+Example:
+
+      buildApplication(
+          appName: 'payment-service',
+          version: '2.0'
+      )
+
+Important: Elvis treats null, empty strings and other false-like values as missing. That's useful for many defaults, but sometimes we need stricter validation.
+
+3. What is input validation?
+
+* Input validation means checking whether the values received from Jenkins are correct before executing the build or deployment.
+
+For example, suppose a user enters:
+
+      buildApplication(
+          appName: '',
+          version: '2.0',
+          environment: 'Prod'
+      )
+
+An empty application name is not acceptable.
+
+We should validate it before running Maven.
+Using if conditions
+
+
+      def call(Map config) {
+      
+          def appName = config.appName
+          def version = config.version
+      
+          if (!appName) {
+              error("Application name is required")
+          }
+      
+          if (!version) {
+              error("Application version is required")
+          }
+      
+          echo "Building ${appName}:${version}"
+      
+          sh 'mvn clean package'
+      }
+
+<img width="976" height="545" alt="image" src="https://github.com/user-attachments/assets/6fe828dc-8fed-42cb-9527-450c0c5a5141" />
+
+<img width="970" height="747" alt="image" src="https://github.com/user-attachments/assets/c6cc69cc-fc44-4fd0-93ed-b507bc016500" />
+
+5. Combine default values and validation
+
+* Now let's create a more realistic Shared Library step.
+File: vars/buildApplication.groovy
+
+      def call(Map config) {
+      
+          // Default values
+          def appName = config.appName
+          def version = config.version ?: '1.0'
+          def environment = config.environment ?: 'Dev'
+      
+          // Input validation
+          if (!appName) {
+              error("Application name is required")
+          }
+      
+          if (!['Dev', 'QA', 'Prod'].contains(environment)) {
+              error("Invalid deployment environment: ${environment}")
+          }
+      
+          // Build execution
+          echo "Application: ${appName}"
+          echo "Version: ${version}"
+          echo "Environment: ${environment}"
+      
+          sh 'mvn clean package'
+      
+          echo "Build completed successfully"
+      }
+
+<img width="882" height="332" alt="image" src="https://github.com/user-attachments/assets/8a54d464-f920-45ae-91dd-32c7cb671f99" />
