@@ -279,3 +279,266 @@ File: vars/buildApplication.groovy
       }
 
 <img width="882" height="332" alt="image" src="https://github.com/user-attachments/assets/8a54d464-f920-45ae-91dd-32c7cb671f99" />
+
+
+Day 14 – Conditions and Loops Inside Jenkins Shared Library Steps:
+------------------------------------------------------------------
+
+Today's goal: Create reusable Shared Library steps that build multiple microservices, apply environment conditions, and handle different deployment scenarios.
+
+1. Why do we need conditions and loops in Shared Libraries?
+
+* Imagine you have four microservices:
+
+      - user-service
+      - order-service
+      - payment-service
+      - inventory-service
+* You want to build all four services using one reusable Shared Library function.
+
+* Instead of writing four separate build stages, we can use a List and a loop.
+* We can also use conditions to decide whether an application should be deployed to Dev, QA, or Prod.
+
+2. Using if/else inside a Shared Library
+
+Let's create a deployment step.
+
+File: vars/deployApplication.groovy
+
+      def call(Map config) {
+      
+          def appName = config.appName
+          def environment = config.environment
+      
+          if (environment == 'Dev') {
+      
+              echo "Deploying ${appName} to Dev"
+      
+          } else if (environment == 'QA') {
+      
+              echo "Deploying ${appName} to QA"
+      
+          } else if (environment == 'Prod') {
+      
+              echo "Deploying ${appName} to Production"
+      
+          } else {
+      
+              error("Invalid deployment environment")
+          }
+      }
+
+
+* Here, the Shared Library decides what to do based on the environment received from the Jenkinsfile.
+
+Jenkinsfile:
+
+      @Library('my-shared-library') _
+      
+      pipeline {
+          agent any
+      
+          stages {
+              stage('Deploy') {
+                  steps {
+                      deployApplication(
+                          appName: 'payment-service',
+                          environment: 'Prod'
+                      )
+                  }
+              }
+          }
+      }
+
+
+Expected output:
+
+      Deploying payment-service to Production
+
+3. Using each inside a Shared Library
+
+* Now let's build multiple microservices.
+File: vars/buildMultipleApplications.groovy
+
+      def call(Map config) {
+      
+          def services = config.services
+      
+          services.each { service ->
+      
+              echo "Building ${service}"
+      
+              sh 'mvn clean package'
+      
+              echo "Build completed for ${service}"
+          }
+      }
+
+Jenkinsfile:
+
+      @Library('my-shared-library') _
+      
+      pipeline {
+          agent any
+      
+          stages {
+              stage('Build Microservices') {
+                  steps {
+                      buildMultipleApplications(
+                          services: [
+                              'user-service',
+                              'order-service',
+                              'payment-service'
+                          ]
+                      )
+                  }
+              }
+          }
+      }
+
+
+Important real-world note: This example demonstrates looping over service names. In a real multi-repository setup, you would also need to select the correct repository or working directory for each service. Running the same Maven command repeatedly in one directory does not automatically build separate microservices.
+
+4. Using for loop with conditions
+
+* Suppose you want to build only services that are enabled.
+
+File: vars/buildEnabledServices.groovy
+
+      def call(Map config) {
+      
+          def services = config.services
+      
+          for (service in services) {
+      
+              if (service.enabled) {
+      
+                  echo "Building ${service.name}"
+      
+              } else {
+      
+                  echo "Skipping ${service.name}"
+              }
+          }
+      }
+
+
+Jenkinsfile:
+
+      buildEnabledServices(
+          services: [
+              [name: 'user-service', enabled: true],
+              [name: 'order-service', enabled: false],
+              [name: 'payment-service', enabled: true]
+          ]
+      )
+
+
+Expected output:
+
+      Building user-service
+      Skipping order-service
+      Building payment-service
+
+* Here, we are using a List of Maps.
+* Each Map contains the service name and its enabled status.
+* This is a useful pattern when managing multiple applications in an enterprise CI/CD pipeline.
+
+
+5. Using switch inside Shared Library
+
+* Sometimes we want to execute different deployment commands based on the environment.
+
+File: vars/deployApplication.groovy
+
+      def call(Map config) {
+      
+          def environment = config.environment
+      
+          switch (environment) {
+      
+              case 'Dev':
+                  echo "Running Dev deployment"
+                  break
+      
+              case 'QA':
+                  echo "Running QA deployment"
+                  break
+      
+              case 'Prod':
+                  echo "Running Production deployment"
+                  break
+      
+              default:
+                  error("Unsupported environment: ${environment}")
+          }
+      }
+
+This is useful when deployment logic differs across environments.
+
+For example:
+
+      - Dev → deploy to development namespace.
+      - QA → deploy to testing namespace.
+      - Prod → deploy to production namespace.
+
+6. Real-world combined CI/CD example
+
+* Let's combine a Map, List, each, and if.
+
+File: vars/buildMultipleApplications.groovy
+
+      def call(Map config) {
+      
+          def services = config.services
+          def environment = config.environment
+      
+          if (!services) {
+              error("Service list is required")
+          }
+      
+          if (environment != 'Dev' && environment != 'QA' && environment != 'Prod') {
+              error("Invalid environment")
+          }
+      
+          services.each { service ->
+      
+              echo "Starting build for ${service}"
+      
+              sh 'mvn clean package'
+      
+              if (environment == 'Prod') {
+      
+                  echo "Production build completed for ${service}"
+      
+              } else {
+      
+                  echo "Non-production build completed for ${service}"
+              }
+          }
+      }
+
+Jenkinsfile:
+
+      @Library('my-shared-library') _
+      
+      pipeline {
+          agent any
+      
+          stages {
+              stage('Build Services') {
+                  steps {
+                      buildMultipleApplications(
+                          services: [
+                              'user-service',
+                              'payment-service'
+                          ],
+                          environment: 'Prod'
+                      )
+                  }
+              }
+          }
+      }
+
+
+This demonstrates how a reusable Shared Library step can contain configuration validation, loops, conditions, and pipeline commands.
