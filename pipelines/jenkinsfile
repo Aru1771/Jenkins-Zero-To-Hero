@@ -24,8 +24,10 @@ pipeline {
 
             steps{
 
-               buildApp("empower", "3.0")
-               buildApp("lims", "4.0")
+               buildApplication(
+                app_name = 'Empower'
+                environment = 'prod'
+               )
                 
             }
         }
