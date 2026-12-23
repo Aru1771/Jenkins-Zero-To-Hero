@@ -11,8 +11,8 @@ pipeline {
             steps{
 
                buildApplication(
-                app_name = 'Empower'
-                environment = 'prod'
+                app_name: 'Empower',
+                environment:  'prod'
                )
                 
             }
