@@ -3,20 +3,6 @@
 pipeline {
     agent any
 
-    parameters{
-        string(
-            name: 'App_Name',
-            defaultValue: 'Empower',
-            description: 'Application Name'
-        )
-
-        string(
-            name: 'App_Version',
-            defaultValue: '1.0',
-            description: 'Application Version'
-        )
-    }
-
     stages{
 
 

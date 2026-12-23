@@ -1,6 +1,6 @@
 def call(Map config) {
     
-    def app_Name= config.app_name ?. 'Lims'
+    def app_Name= config.app_name ?
     def environment = config.environment
 
     if (!app_name) {
