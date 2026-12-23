@@ -3,12 +3,12 @@ def call(Map config) {
     def app_Name= config.app_name
     def environment = config.environment
 
-    if (!app_name) {
+    if (!app_Name) {
         echo "App_Name will not be blank"
     }
 
     if (environment != 'prod' && environment != 'stage' && environment != 'dev') {
-        echo "Invalid Environment"
+        error "Invalid Environment"
     }
 
     if (environment == 'prod') {
