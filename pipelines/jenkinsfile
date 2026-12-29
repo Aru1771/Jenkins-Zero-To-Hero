@@ -10,9 +10,14 @@ pipeline {
 
             steps{
 
-               buildApplication(
-                app_name: 'Empower',
-                environment:  'prod'
+               multideployapp(
+
+                services: [
+                    "web-app-1",
+                    "web-app-2",
+                    "web-app-3"
+                ]
+                
                )
                 
             }
