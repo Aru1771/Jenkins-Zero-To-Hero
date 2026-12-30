@@ -1,13 +1,11 @@
 def call(Map config) {
 
-    def services = config.services
 
-    services.each { service ->
-
-    echo "Building ${service}"
-
-    echo "Build completed for ${service}"
-
+    for (service in config) {
+        if (service['enabled'] == true) {
+            echo "Building ${service['name']}"
+             echo "Build completed for ${service['name']}"
+        }
     }
 
 

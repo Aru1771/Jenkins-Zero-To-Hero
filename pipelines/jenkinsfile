@@ -13,9 +13,9 @@ pipeline {
                multideployapp(
 
                 services: [
-                    "web-app-1",
-                    "web-app-2",
-                    "web-app-3"
+                    [name: 'user-service', enabled: true],
+                    [name: 'order-service', enabled: false],
+                    [name: 'payment-service', enabled: true]
                 ]
                 
                )
