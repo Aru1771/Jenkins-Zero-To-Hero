@@ -11,13 +11,17 @@ def call(Map config) {
     }
 
     // Validate environment
-    if (environment != 'prod' &&
+
+    for (service in config.services) {
+        if (environment != 'prod' &&
         environment != 'stage' &&
         environment != 'dev') {
 
         error("Environment is not valid: ${environment}")
     }
 
+
+   
     // Build each service
     services.each { service ->
 
