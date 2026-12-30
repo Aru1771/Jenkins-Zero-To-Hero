@@ -1,12 +1,36 @@
+
 def call(Map config) {
 
-    for (service in config.services) {
+    // Read configuration
+    def services = config.services
+    def environment = config.environment
 
-        if (service.enabled == true) {
+    // Validate services
+    if (!services) {
+        error("Service list is required")
+    }
 
-            echo "Building ${service.name}"
+    // Validate environment
+    if (environment != 'prod' &&
+        environment != 'stage' &&
+        environment != 'dev') {
 
-            echo "Build completed for ${service.name}"
+        error("Environment is not valid: ${environment}")
+    }
+
+    // Build each service
+    services.each { service ->
+
+        echo "Building ${service.name}"
+
+        // Environment-based condition
+        if (environment == 'prod') {
+
+            echo "Production build completed for ${service.name}"
+
+        } else {
+
+            echo "Non-production build completed for ${service.name}"
         }
     }
 }
