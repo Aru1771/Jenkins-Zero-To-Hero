@@ -542,3 +542,80 @@ Jenkinsfile:
 
 
 This demonstrates how a reusable Shared Library step can contain configuration validation, loops, conditions, and pipeline commands.
+
+
+Day 15 – Error Handling with error, try/catch in Jenkins Shared Libraries:
+--------------------------------------------------------------------------
+
+* Today we'll learn how to handle failures inside Jenkins Shared Library steps and control what happens when a build, test, or deployment fails.
+
+* Today's goal: Create reusable Shared Library functions that detect errors, display meaningful messages, and handle pipeline failures correctly.
+
+<img width="840" height="612" alt="image" src="https://github.com/user-attachments/assets/327a22e8-1483-43e4-a702-366dc185827a" />
+
+<img width="988" height="792" alt="image" src="https://github.com/user-attachments/assets/d66e9a3b-f202-400c-8043-08094ba5f377" />
+
+<img width="986" height="317" alt="image" src="https://github.com/user-attachments/assets/1dd7c259-1e37-4312-a603-05d46e7f2159" />
+
+Jenkins marks the build as failed, and normal execution stops.
+
+Remember: error() is a Jenkins pipeline step, not a standard Groovy method.
+
+<img width="1015" height="825" alt="image" src="https://github.com/user-attachments/assets/6ceb9dde-a532-445d-81e9-70dfeac3e6eb" />
+
+<img width="1000" height="866" alt="image" src="https://github.com/user-attachments/assets/765aa126-e560-4ea9-903e-18512c391e2b" />
+
+<img width="1015" height="842" alt="image" src="https://github.com/user-attachments/assets/6f36b490-65c6-497e-a1dc-a2039bcea446" />
+
+<img width="1056" height="781" alt="image" src="https://github.com/user-attachments/assets/0618a394-5203-46e8-8a6a-a72860cb3e2e" />
+
+* Important: This can allow the pipeline to appear successful even though tests failed. Only suppress a failure intentionally, with an explicit decision about how the build result should be recorded.
+
+* For Jenkins pipelines, catchError is another useful Jenkins step when you need to catch a failure while explicitly controlling the stage and build results. We'll focus on error() and try/catch today.
+
+6. Real-world example – Multi-microservice build error handling
+
+* Let's apply this to the multi-service Shared Library work from Day 14.
+
+File: vars/multideployapp.groovy
+
+      def call(Map config) {
+      
+          def services = config.services
+      
+          if (!services) {
+              error("No services provided")
+          }
+      
+          services.each { service ->
+      
+              def serviceName = service.name
+      
+              try {
+      
+                  echo "Starting build for ${serviceName}"
+      
+                  sh 'mvn clean package'
+      
+                  echo "Build completed for ${serviceName}"
+      
+              } catch (Exception e) {
+      
+                  echo "Build failed for ${serviceName}"
+                  echo "Reason: ${e.message}"
+      
+                  throw e
+              }
+          }
+      }
+
+
+What happens if the first microservice build fails?
+
+      1. Jenkins enters the catch block.
+      2. It prints the service name and failure reason.
+      3. throw e propagates the exception.
+      4. The current pipeline execution fails instead of silently continuing to the next service.
+      This is useful when all microservices must build successfully before deployment.
+
+Note: This example uses the same workspace and Maven command for each service. A production multi-repository pipeline should also select the correct service directory or repository.
