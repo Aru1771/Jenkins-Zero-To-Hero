@@ -1,13 +1,13 @@
 def call(Map config) {
 
-    def service = config.services 
+    def services = config.services 
 
     if (!service) {
         error "No services provided for deployment."
 
     }
 
-    service.each { service ->
+    services.each { service ->
 
         def service_name = service.name?.toString()?.trim()
         def environment = service.environment?.toString()?.trim()
