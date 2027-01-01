@@ -2,7 +2,7 @@ def call(Map config) {
 
     def services = config.services 
 
-    if (!service) {
+    if (!services) {
         error "No services provided for deployment."
 
     }
